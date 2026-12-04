@@ -1,0 +1,6 @@
+services:
+  app:
+    command: npm test
+    environment:
+      NODE_ENV: test
+    ports: !reset []

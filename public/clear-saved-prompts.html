@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f2">
+    <meta name="description" content="Confirm removal of saved prompts from this browser.">
+    <title>Clear saved prompts — Canvas</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/clear-saved-prompts.js" defer></script>
+  </head>
+  <body data-theme="light">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Canvas home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>canvas<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-center">GLOBAL SETTINGS</div>
+      <div class="topbar-actions">
+        <button class="admin-link is-current" type="button" disabled aria-label="Admin settings" title="Admin settings">⚙</button>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-button" type="button" data-theme-choice="dark" aria-label="Dark mode" aria-pressed="false" title="Dark mode">☾</button>
+          <button class="theme-button" type="button" data-theme-choice="light" aria-label="Light mode" aria-pressed="true" title="Light mode">☼</button>
+        </div>
+        <a class="top-link" href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="studio confirmation-studio">
+      <section class="confirmation-card" aria-labelledby="confirmation-title" aria-describedby="confirmation-description">
+        <div class="confirmation-window-bar">
+          <span class="confirmation-window-dot" aria-hidden="true"></span>
+          <span>SYSTEM MESSAGE</span>
+          <span class="confirmation-window-code">LOCAL DATA</span>
+        </div>
+        <div class="confirmation-content">
+          <div id="confirmation-symbol" class="confirmation-symbol" aria-hidden="true">!</div>
+          <span class="section-kicker">SAVED PROMPTS</span>
+          <h1 id="confirmation-title">Clear all <em>saved prompts?</em></h1>
+          <p id="confirmation-description">This will permanently remove every saved prompt stored in this browser. This action cannot be undone.</p>
+          <div class="confirmation-actions">
+            <a id="confirmation-cancel" class="admin-back-button" href="/admin">Cancel</a>
+            <button id="confirm-clear-prompts" class="confirmation-delete-button" type="button">Clear saved prompts</button>
+          </div>
+          <p id="confirmation-status" class="confirmation-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="studio footer">
+      <span>✳ Made for the curious.</span>
+      <span>Your saved prompts are stored only in this browser.</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f2">
+    <meta name="description" content="Configure global Stable Diffusion API settings.">
+    <title>Admin settings — Canvas</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/admin.js" defer></script>
+  </head>
+  <body data-theme="light">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Canvas home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>canvas<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-center">GLOBAL SETTINGS</div>
+      <div class="topbar-actions">
+        <button class="admin-link is-current" type="button" disabled aria-label="Admin settings, current page" aria-current="page" title="Admin settings — current page">⚙</button>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-button" type="button" data-theme-choice="dark" aria-label="Dark mode" aria-pressed="false" title="Dark mode">☾</button>
+          <button class="theme-button" type="button" data-theme-choice="light" aria-label="Light mode" aria-pressed="true" title="Light mode">☼</button>
+        </div>
+        <a class="top-link" href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="studio admin-studio">
+      <section class="intro">
+        <nav class="breadcrumbs eyebrow" aria-label="Breadcrumb">
+          <a href="/">YOUR PRIVATE IMAGE STUDIO</a>
+          <span class="breadcrumb-separator" aria-hidden="true">›</span>
+          <a href="/admin" aria-current="page">ADMINISTRATION</a>
+        </nav>
+        <h1>Global <em>settings.</em></h1>
+        <p>Configure the Stable Diffusion server used by every studio session.</p>
+      </section>
+
+      <section class="admin-card" aria-labelledby="admin-title">
+        <div class="admin-card-heading">
+          <div>
+            <span class="section-kicker">STABLE DIFFUSION</span>
+            <h2 id="admin-title">API connection</h2>
+          </div>
+          <span class="admin-card-icon" aria-hidden="true">↗</span>
+        </div>
+        <form id="settings-form">
+          <label class="admin-field" for="sd-api-url">
+            <span>API SERVER URL</span>
+            <input id="sd-api-url" name="sd_api_url" type="url" required maxlength="2048" placeholder="http://zone6-server:7860">
+            <small>Enter the base URL reachable from the app container, without the <code>/sdapi/v1</code> path.</small>
+          </label>
+          <label class="admin-field" for="model">
+            <span>CHECKPOINT MODEL</span>
+            <input id="model" name="model" type="text" required maxlength="255" placeholder="v1-5-pruned-emaonly.safetensors">
+            <small>Use the checkpoint filename recognized by your Stable Diffusion server.</small>
+          </label>
+          <div class="admin-actions">
+            <a class="admin-back-button" href="/">← Back</a>
+            <button id="save-settings" class="admin-save-button" type="submit" disabled>Save global settings <span aria-hidden="true">↗</span></button>
+            <span>Changes apply to future generations.</span>
+          </div>
+          <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="admin-card saved-prompt-settings" aria-labelledby="saved-prompt-settings-title">
+        <div class="admin-card-heading">
+          <div>
+            <span class="section-kicker">LOCAL DATA</span>
+            <h2 id="saved-prompt-settings-title">Saved prompts</h2>
+          </div>
+          <span class="admin-card-icon" aria-hidden="true">▤</span>
+        </div>
+        <div class="saved-prompt-storage-row">
+          <div class="saved-prompt-storage-copy">
+            <strong>Persistent storage</strong>
+            <p>Saved prompts are stored only in this browser. Turning this off removes stored prompts; new prompts remain available only until the studio page is reloaded.</p>
+          </div>
+          <button id="saved-prompt-storage-toggle" class="saved-prompt-storage-toggle" type="button" role="switch" aria-checked="true" aria-label="Persistent storage of saved prompts">
+            <span id="saved-prompt-storage-state">Enabled</span>
+            <span class="storage-toggle-track" aria-hidden="true"><span></span></span>
+          </button>
+        </div>
+        <div class="saved-prompt-clear-row">
+          <span>Remove all saved prompts stored in this browser.</span>
+          <button id="clear-saved-prompts" class="clear-saved-prompts-button" type="button">Clear all saved prompts</button>
+        </div>
+        <p id="saved-prompt-settings-status" class="admin-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="studio footer">
+      <span>✳ Made for the curious.</span>
+      <span>Only expose admin settings to a trusted network.</span>
+    </footer>
+  </body>
+</html>

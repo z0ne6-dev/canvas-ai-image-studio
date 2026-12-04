@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f2">
+    <meta name="description" content="Create images with Stable Diffusion from a prompt or a reference image.">
+    <title>Canvas — AI image studio</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body data-theme="light">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Canvas home">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>canvas<span class="brand-period">.</span></span>
+      </a>
+      <div class="topbar-center"><span class="status-dot"></span> Stable Diffusion <span class="topbar-divider">/</span> <span id="model-name">v1-5-pruned-emaonly.safetensors</span></div>
+      <div class="topbar-actions">
+        <a class="admin-link" href="/admin" aria-label="Admin settings" title="Configure the Stable Diffusion API server URL and model">⚙</a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-button" type="button" data-theme-choice="dark" aria-label="Dark mode" aria-pressed="false" title="Dark mode">☾</button>
+          <button class="theme-button" type="button" data-theme-choice="light" aria-label="Light mode" aria-pressed="true" title="Light mode">☼</button>
+        </div>
+        <a class="top-link" href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API" target="_blank" rel="noreferrer">API docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="canvas-page" class="studio">
+      <section class="intro">
+        <nav class="breadcrumbs eyebrow" aria-label="Breadcrumb">
+          <span class="eyebrow-mark" aria-hidden="true">✳</span>
+          <a href="/" aria-current="page">YOUR PRIVATE IMAGE STUDIO</a>
+        </nav>
+        <h1>Make it <em>visual.</em></h1>
+        <p>Choose an image shape and generate one or two variations.</p>
+      </section>
+
+      <section class="chat-layout" aria-label="Image generation studio">
+        <aside class="composer">
+          <div class="mode-switch" role="group" aria-label="Generation mode">
+            <button type="button" class="mode-button active" data-mode="txt2img" aria-pressed="true"><span>✦</span> Text to image</button>
+            <button type="button" class="mode-button" data-mode="img2img" aria-pressed="false"><span>▧</span> Image to image</button>
+          </div>
+
+          <form id="generation-form">
+            <label class="field-label" for="prompt">PROMPT <span>Be specific, have fun</span></label>
+            <textarea id="prompt" name="prompt" rows="4" maxlength="2000" placeholder="A tiny greenhouse on the moon, warm sunlight through the glass, cinematic, intricate details..." required></textarea>
+            <div class="prompt-actions">
+              <div class="prompt-submit-actions">
+                <button id="generate-button" class="generate-button" type="submit"><span>Generate image</span><span aria-hidden="true">↗</span></button>
+                <button id="keep-prompt-toggle" class="keep-prompt-toggle" type="button" aria-label="Keep prompt after generation" aria-pressed="false">
+                  <span class="keep-prompt-switch" aria-hidden="true"></span>
+                  <span>Keep prompt</span>
+                </button>
+              </div>
+              <button id="save-prompt" class="save-prompt-button" type="button" disabled>＋ Save prompt</button>
+            </div>
+            <div class="generator-controls">
+              <div class="variant-picker" role="group" aria-label="Image variants">
+                <button id="decrease-variants" type="button" aria-label="Decrease image variants" disabled>−</button>
+                <output id="variant-count" aria-live="polite">1</output>
+                <button id="increase-variants" type="button" aria-label="Increase image variants">+</button>
+                <span>variants</span>
+              </div>
+              <label class="ratio-picker" for="aspect-ratio">
+                <span>Aspect ratio</span>
+                <select id="aspect-ratio" name="aspect_ratio">
+                  <option value="1:1">Square · 1:1</option>
+                  <option value="16:9">Widescreen · 16:9</option>
+                  <option value="9:16">Vertical · 9:16</option>
+                  <option value="3:4">Portrait · 3:4</option>
+                  <option value="4:3">Landscape · 4:3</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </label>
+              <span class="prompt-storage-note">Saved in this browser</span>
+            </div>
+            <details id="saved-prompts" class="saved-prompts">
+              <summary><span>Saved prompts</span><span id="saved-prompts-count" class="saved-prompts-count">0</span></summary>
+              <div id="saved-prompt-controls" class="saved-prompt-controls" hidden>
+                <label class="saved-select-all"><input id="saved-select-all" type="checkbox"> Select all</label>
+                <span id="saved-selection-count" class="saved-selection-count">0 selected</span>
+                <button id="delete-saved-prompts" class="delete-saved-button" type="button" disabled>Delete selected</button>
+              </div>
+              <div id="saved-prompt-list" class="saved-prompt-list">
+                <p id="saved-prompts-empty" class="saved-prompts-empty">Your saved prompts will appear here.</p>
+              </div>
+            </details>
+
+            <details class="settings">
+              <summary><span>Generation settings</span><span class="summary-arrow">⌄</span></summary>
+              <label class="field-label negative-label" for="negative-prompt">NEGATIVE PROMPT <span>Things to avoid</span></label>
+              <input id="negative-prompt" name="negative_prompt" type="text" maxlength="2000" placeholder="blurry, low quality, distorted">
+              <div class="settings-grid">
+                <label for="width">Width <span>512</span><input id="width" type="number" min="64" max="2048" step="8" value="512"></label>
+                <label for="steps">Steps <span>20</span><input id="steps" type="number" min="1" max="100" value="20"></label>
+                <label for="height">Height <span>512</span><input id="height" type="number" min="64" max="2048" step="8" value="512"></label>
+                <label for="cfg-scale">Guidance <span>7</span><input id="cfg-scale" type="number" min="1" max="30" step="0.5" value="7"></label>
+                <label id="denoising-setting" for="denoising">Image strength <span>0.5</span><input id="denoising" type="number" min="0" max="1" step="0.05" value="0.5"></label>
+              </div>
+            </details>
+
+            <p class="form-footnote"><span aria-hidden="true">✦</span> Images are generated on your connected Stable Diffusion server.</p>
+          </form>
+        </aside>
+
+        <section class="conversation" aria-label="Generated images" aria-live="polite">
+          <div id="image-field" class="image-field" hidden>
+            <span class="field-label">REFERENCE IMAGE <span>PNG, JPG or WebP · up to 8 MB</span></span>
+            <input id="image-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button id="drop-zone" class="drop-zone" type="button">
+              <span class="upload-icon" aria-hidden="true">＋</span>
+              <span><b>Upload a reference image</b><small>Drop an image here or <u>browse files</u></small></span>
+              <img id="image-preview" alt="Selected reference image preview" hidden>
+            </button>
+            <button id="remove-image" class="remove-image" type="button" title="Clear the selected reference image" hidden>Clear reference image</button>
+          </div>
+          <div class="conversation-header">
+            <div><span class="section-kicker">YOUR CANVAS</span><h2>Creations</h2></div>
+            <span id="creation-count" class="creation-count">0 IMAGES</span>
+          </div>
+          <div id="canvas-prompt-actions" class="canvas-prompt-actions" hidden>
+            <label class="select-all-label"><input id="select-all-prompts" type="checkbox"> <span>Select all prompts</span></label>
+            <span id="prompt-selection-count" class="selected-count">0 selected</span>
+            <div class="bulk-actions">
+              <button id="clear-all-prompts" class="bulk-button delete-button" type="button">Clear all prompts</button>
+              <button id="delete-selected-prompts" class="bulk-button delete-button" type="button" disabled>Delete selected</button>
+            </div>
+          </div>
+          <div id="gallery-actions" class="gallery-actions" hidden>
+            <label class="select-all-label"><input id="select-all" type="checkbox"> <span>Select all</span></label>
+            <span id="selected-count" class="selected-count">0 selected</span>
+            <div class="bulk-actions">
+              <button id="download-selected" class="bulk-button" type="button" disabled>↓ Download selected</button>
+              <button id="delete-selected" class="bulk-button delete-button" type="button" disabled>Delete selected</button>
+            </div>
+          </div>
+          <div id="messages" class="messages">
+            <div id="empty-state" class="empty-state">
+              <div class="empty-art" aria-hidden="true"><span class="art-sun"></span><span class="art-hill art-hill-back"></span><span class="art-hill art-hill-front"></span><span class="art-star">✳</span></div>
+              <h3>A blank canvas.</h3>
+              <p>Your generated images will appear here.<br>Start with a prompt to bring an idea to life.</p>
+            </div>
+          </div>
+          <div id="working" class="working" hidden><span class="loader"></span><span>Dreaming up your image…</span></div>
+        </section>
+      </section>
+
+    </main>
+    <main id="prompt-deletion-page" class="studio confirmation-studio" hidden>
+      <section class="confirmation-card" aria-labelledby="prompt-deletion-title" aria-describedby="prompt-deletion-description">
+        <div class="confirmation-window-bar">
+          <span class="confirmation-window-dot" aria-hidden="true"></span>
+          <span>SYSTEM MESSAGE</span>
+          <span class="confirmation-window-code">CANVAS HISTORY</span>
+        </div>
+        <div class="confirmation-content">
+          <div class="confirmation-symbol" aria-hidden="true">!</div>
+          <span class="section-kicker">DELETE CANVAS PROMPTS</span>
+          <h1 id="prompt-deletion-title">Confirm <em>deletion?</em></h1>
+          <p id="prompt-deletion-description">The selected prompts and all generated images from those prompts will be permanently deleted.</p>
+          <div class="confirmation-actions">
+            <button id="cancel-prompt-deletion" class="admin-back-button" type="button">Cancel</button>
+            <button id="confirm-prompt-deletion" class="confirmation-delete-button" type="button" disabled>Delete prompts and images</button>
+          </div>
+          <p id="prompt-deletion-status" class="confirmation-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+    <main id="image-viewer-page" class="image-viewer-page" hidden>
+      <header class="image-viewer-toolbar">
+        <button id="close-image-viewer" class="image-viewer-close" type="button">← Back to canvas</button>
+        <div class="image-viewer-caption">
+          <span class="section-kicker">FULL SCREEN VIEW</span>
+          <span id="image-viewer-title">Generated image</span>
+        </div>
+        <div class="image-viewer-controls" role="group" aria-label="Image zoom controls">
+          <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+          <output id="image-viewer-zoom" aria-live="polite">100%</output>
+          <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="reset-image-view" type="button">Reset</button>
+        </div>
+      </header>
+      <div id="image-viewer-viewport" class="image-viewer-viewport" tabindex="0" aria-label="Image viewer. Drag to pan and scroll to zoom.">
+        <img id="image-viewer-image" alt="" hidden>
+        <p id="image-viewer-status" class="image-viewer-status" role="status">No image is open. Return to the canvas to select one.</p>
+      </div>
+      <p class="image-viewer-hint">Drag to pan <span aria-hidden="true">·</span> Scroll to zoom <span aria-hidden="true">·</span> Press Esc to close</p>
+    </main>
+    <footer class="studio footer"><span><span class="footer-mark">✳</span> Made for the curious.</span><span>Powered by Stable Diffusion</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+services:
+  app:
+    environment:
+      NODE_ENV: staging
+    ports: !override ["3001:3000"]

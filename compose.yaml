@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: ${APP_IMAGE:-zone6-server:5000/zone6-server:latest}
+    ports:
+      - "3000:3000"
+    volumes:
+      - app-data:/data
+    environment:
+      NODE_ENV: production
+      SD_API_URL: ${SD_API_URL:-http://zone6-server:7860}
+      SD_MODEL: ${SD_MODEL:-v1-5-pruned-emaonly.safetensors}
+      SETTINGS_FILE: /data/settings.json
+    restart: unless-stopped
+
+volumes:
+  app-data:
