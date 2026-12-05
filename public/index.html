@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f4f6f2">
     <meta name="description" content="Create images with Stable Diffusion from a prompt or a reference image.">
-    <title>Canvas — AI image studio</title>
+    <title>Canvas AI image studio</title>
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
   </head>
   <body data-theme="light">
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Canvas home">
+      <a class="brand" href="/" aria-label="Canvas AI image studio home">
         <span class="brand-mark" aria-hidden="true">✳</span>
-        <span>canvas<span class="brand-period">.</span></span>
+        <span>Canvas AI image studio</span>
       </a>
       <div class="topbar-center"><span class="status-dot"></span> Stable Diffusion <span class="topbar-divider">/</span> <span id="model-name">v1-5-pruned-emaonly.safetensors</span></div>
       <div class="topbar-actions">
@@ -30,7 +30,7 @@
       <section class="intro">
         <nav class="breadcrumbs eyebrow" aria-label="Breadcrumb">
           <span class="eyebrow-mark" aria-hidden="true">✳</span>
-          <a href="/" aria-current="page">YOUR PRIVATE IMAGE STUDIO</a>
+          <a href="/" aria-current="page">CANVAS AI IMAGE STUDIO</a>
         </nav>
         <h1>Make it <em>visual.</em></h1>
         <p>Choose an image shape and generate one or two variations.</p>
@@ -139,7 +139,7 @@
           <div id="messages" class="messages">
             <div id="empty-state" class="empty-state">
               <div class="empty-art" aria-hidden="true"><span class="art-sun"></span><span class="art-hill art-hill-back"></span><span class="art-hill art-hill-front"></span><span class="art-star">✳</span></div>
-              <h3>A blank canvas.</h3>
+              <h3>Your studio is ready.</h3>
               <p>Your generated images will appear here.<br>Start with a prompt to bring an idea to life.</p>
             </div>
           </div>
@@ -170,7 +170,7 @@
     </main>
     <main id="image-viewer-page" class="image-viewer-page" hidden>
       <header class="image-viewer-toolbar">
-        <button id="close-image-viewer" class="image-viewer-close" type="button">← Back to canvas</button>
+        <button id="close-image-viewer" class="image-viewer-close" type="button">← Back to studio</button>
         <div class="image-viewer-caption">
           <span class="section-kicker">FULL SCREEN VIEW</span>
           <span id="image-viewer-title">Generated image</span>
@@ -184,7 +184,7 @@
       </header>
       <div id="image-viewer-viewport" class="image-viewer-viewport" tabindex="0" aria-label="Image viewer. Drag to pan and scroll to zoom.">
         <img id="image-viewer-image" alt="" hidden>
-        <p id="image-viewer-status" class="image-viewer-status" role="status">No image is open. Return to the canvas to select one.</p>
+        <p id="image-viewer-status" class="image-viewer-status" role="status">No image is open. Return to the studio to select one.</p>
       </div>
       <p class="image-viewer-hint">Drag to pan <span aria-hidden="true">·</span> Scroll to zoom <span aria-hidden="true">·</span> Press Esc to close</p>
     </main>

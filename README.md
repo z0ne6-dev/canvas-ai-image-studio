@@ -1,6 +1,6 @@
-# Canvas — Stable Diffusion image studio
+# Canvas AI image studio
 
-A chat-style image generation UI for Stable Diffusion WebUI. Create images from text prompts or upload/drop a reference image to transform it. The Keep prompt toggle controls whether the editor retains prompt text after you submit a generation request; it is off by default. Save prompts and generation settings locally in your browser, reload them into the editor, and select one or more saved prompts to delete. The canvas history also supports selecting or clearing prompts; a confirmation page explains that associated generated images will be deleted too. Click any generated image for a full-screen viewer with pan and zoom controls. Admin settings let you disable persistence or clear saved prompts from the browser through a themed confirmation page. Select generated images to download them together as a ZIP or delete them. Choose dark or light mode from the header; the preference is saved in your browser. The Node.js service proxies requests to the WebUI API so the browser does not need direct access to the API server.
+A chat-style image generation UI for Stable Diffusion WebUI. Create images from text prompts or upload/drop a reference image to transform it. The Keep prompt toggle controls whether the editor retains prompt text after you submit a generation request; it is off by default. Save prompts and generation settings locally in your browser, reload them into the editor, and select one or more saved prompts to delete. The generation history also supports selecting or clearing prompts; a confirmation page explains that associated generated images will be deleted too. Click any generated image for a full-screen viewer with pan and zoom controls. Admin settings let you disable persistence or clear saved prompts from the browser through a themed confirmation page. Select generated images to download them together as a ZIP or delete them. Choose dark or light mode from the header; the preference is saved in your browser. The Node.js service proxies requests to the WebUI API so the browser does not need direct access to the API server.
 
 Open global API settings from the gear icon in the header to change the Stable Diffusion server URL and checkpoint model. These settings are shared by all clients and saved in the `app-data` Docker volume. The admin page has no login; only expose the app to a trusted network.
 
@@ -8,30 +8,45 @@ Choose one or two image variants and use the square, widescreen (16:9), vertical
 
 ## Run locally with Docker Compose
 
-The defaults target the services requested for this deployment:
+Copy `.env.example` to `.env` and set the service addresses and ports for your deployment:
 
-- Image registry: `zone6-server:5000`
-- Stable Diffusion API: `http://zone6-server:7860`
-- Checkpoint: `v1-5-pruned-emaonly.safetensors`
+```sh
+cp .env.example .env
+```
+
+- `CR_PATH`: Container registry path used to tag the Docker image. Defaults to `localhost:5000`.
+- `SD_API_URL`: Full Stable Diffusion backend URL, including scheme and port. The app container must be able to reach it. In Docker, `localhost` refers to the app container, so use a reachable service URL if the backend runs elsewhere.
+- `PORT`: App listening and published port. Defaults to `3860`; the Canvas URL is `http://localhost:3860`.
+- `APP_IMAGE`: Optional full image name and tag. Defaults to `${CR_PATH}/canvas-ai-image-studio:latest`.
+- `SD_MODEL`: Stable Diffusion checkpoint model. Defaults to `v1-5-pruned-emaonly.safetensors`.
 
 ```sh
 docker compose up --build
 ```
 
-Open http://localhost:3000. The API server must be reachable from the app container and have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
+Open `http://localhost:${PORT}` (by default, http://localhost:3860). The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
+
+For direct startup, load `.env` and pass optional CLI overrides. Command-line options take precedence over environment variables:
+
+```sh
+node --env-file=.env server.js --port 3860 --sd-api-url http://localhost:7860 --sd-model v1-5-pruned-emaonly.safetensors
+```
+
+Supported options are `--port`, `--sd-api-url`, `--sd-model`, and `--settings-file`.
 
 ## Build and push the image
 
 Authenticate to the registry if required, then build and push:
 
 ```sh
-docker build -t zone6-server:5000/zone6-server:latest .
-docker push zone6-server:5000/zone6-server:latest
+docker compose -f compose.yaml -f compose.multiplatform.yaml build --push app
 ```
 
-The registry must use HTTPS or be configured as an insecure registry in Docker. For a plain-HTTP registry on Docker Desktop, add `"insecure-registries": ["zone6-server:5000"]` to Docker Engine settings, apply the change, and restart Docker. Prefer HTTPS for production registries.
+This builds and pushes a single multi-platform image for `linux/amd64` and `linux/arm64`. Add targets to `compose.multiplatform.yaml` to support more platforms.
 
-For production, tag releases immutably (for example `zone6-server:5000/zone6-server:1.0.0`) and set `APP_IMAGE` to that tag before deploying.
+The registry must use HTTPS or be configured as an insecure registry in Docker. For a plain-HTTP registry on Docker Desktop, add the value `${CR_PATH}` (by default, `localhost:5000`) to Docker Engine's `insecure-registries` setting, apply the change, and restart Docker. Prefer HTTPS for production registries.
+
+For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.0`, before deploying.
 
 ## Stable Diffusion API payload
 
@@ -56,7 +71,7 @@ docker compose -f compose.yaml -f compose.test.yaml run --build --rm app
 Health check:
 
 ```sh
-curl --fail http://localhost:3000/health
+curl --fail http://localhost:3860/health
 ```
 
 Or run the test suite directly:

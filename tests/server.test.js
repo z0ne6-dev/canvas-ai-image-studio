@@ -3,11 +3,11 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
-const { createServer } = require("../server");
+const { createServer, parseCommandLineArguments } = require("../server");
 
 const upstreamCalls = [];
 let upstreamStatus = 200;
-const testDataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "zone6-server-test-"));
+const testDataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "canvas-ai-image-studio-test-"));
 const settingsPath = path.join(testDataDirectory, "settings.json");
 const server = createServer({
   sdApiUrl: "http://stable-diffusion:7860/",
@@ -24,6 +24,25 @@ const server = createServer({
   },
 });
 let origin;
+
+test("parses CLI options for server configuration", () => {
+  assert.deepEqual(parseCommandLineArguments([
+    "--port=4321",
+    "--sd-api-url", "http://stable-diffusion:7860",
+    "--sd-model", "custom-model.safetensors",
+    "--settings-file=/tmp/settings.json",
+  ]), {
+    port: "4321",
+    sdApiUrl: "http://stable-diffusion:7860",
+    model: "custom-model.safetensors",
+    settingsPath: "/tmp/settings.json",
+  });
+});
+
+test("rejects unknown or incomplete CLI options", () => {
+  assert.throws(() => parseCommandLineArguments(["--unknown"]), /Unknown option/);
+  assert.throws(() => parseCommandLineArguments(["--port"]), /requires a value/);
+});
 
 before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

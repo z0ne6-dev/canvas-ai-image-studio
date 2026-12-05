@@ -415,7 +415,7 @@ function addGeneratedImages(prompt, images, turn) {
     const download = document.createElement("a");
     download.className = "download-button";
     download.href = image.src;
-    download.download = `canvas-${Date.now()}-${index + 1}.png`;
+    download.download = `canvas-ai-image-studio-${Date.now()}-${index + 1}.png`;
     download.textContent = "↓ Download";
     card.append(viewButton, selectLabel, download);
     imageGrid.append(card);
@@ -850,13 +850,13 @@ downloadSelected.addEventListener("click", () => {
   try {
     const cards = getImageCards().filter((card) => selectedImages.has(card.dataset.imageId));
     const files = cards.map((card, index) => ({
-      name: `canvas-image-${index + 1}.png`,
+      name: `canvas-ai-image-studio-${index + 1}.png`,
       bytes: dataUrlToBytes(card.querySelector("img").src),
     }));
     const downloadUrl = URL.createObjectURL(zipImages(files));
     const link = document.createElement("a");
     link.href = downloadUrl;
-    link.download = `canvas-images-${Date.now()}.zip`;
+    link.download = `canvas-ai-image-studio-${Date.now()}.zip`;
     document.body.append(link);
     link.click();
     setTimeout(() => {
@@ -937,7 +937,7 @@ form.addEventListener("submit", async (event) => {
     errorMessage.className = "generation-error";
     errorMessage.textContent = error.message;
     turn.append(errorMessage);
-    showToast("Generation failed. Check the message in your canvas.");
+    showToast("Generation failed. Check the message in your studio.");
   } finally {
     working.hidden = true;
     generateButton.disabled = false;

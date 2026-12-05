@@ -3,9 +3,14 @@ const http = require("node:http");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 
-const port = Number(process.env.PORT || 3000);
 const publicDirectory = path.join(__dirname, "public");
 const maxRequestBytes = 12 * 1024 * 1024;
+const commandLineOptions = new Map([
+  ["--port", "port"],
+  ["--sd-api-url", "sdApiUrl"],
+  ["--sd-model", "model"],
+  ["--settings-file", "settingsPath"],
+]);
 const publicFiles = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/admin", ["admin.html", "text/html; charset=utf-8"]],
@@ -17,6 +22,42 @@ const publicFiles = new Map([
   ["/admin.js", ["admin.js", "text/javascript; charset=utf-8"]],
   ["/clear-saved-prompts.js", ["clear-saved-prompts.js", "text/javascript; charset=utf-8"]],
 ]);
+
+function parseCommandLineArguments(args) {
+  const options = {};
+
+  for (let index = 0; index < args.length; index += 1) {
+    const argument = args[index];
+    if (argument === "--help" || argument === "-h") {
+      return { ...options, help: true };
+    }
+
+    const separatorIndex = argument.indexOf("=");
+    const name = separatorIndex === -1 ? argument : argument.slice(0, separatorIndex);
+    const option = commandLineOptions.get(name);
+    if (!option) {
+      throw new Error(`Unknown option "${name}". Use --help to see available options.`);
+    }
+
+    const value = separatorIndex === -1
+      ? args[++index]
+      : argument.slice(separatorIndex + 1);
+    if (!value || value.startsWith("--")) {
+      throw new Error(`Option "${name}" requires a value.`);
+    }
+    options[option] = value;
+  }
+
+  return options;
+}
+
+function parsePort(value) {
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("Port must be an integer between 1 and 65535.");
+  }
+  return port;
+}
 
 function sendJson(response, status, value) {
   response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
@@ -158,7 +199,7 @@ function validateGeneration(input) {
 
 function createServer({
   fetchImpl = fetch,
-  sdApiUrl = process.env.SD_API_URL || "http://zone6-server:7860",
+  sdApiUrl = process.env.SD_API_URL || "http://localhost:7860",
   model = process.env.SD_MODEL || "v1-5-pruned-emaonly.safetensors",
   settingsPath = process.env.SETTINGS_FILE || path.join(__dirname, "data", "settings.json"),
 } = {}) {
@@ -318,9 +359,22 @@ function createServer({
 }
 
 if (require.main === module) {
-  createServer().listen(port, "0.0.0.0", () => {
-    console.log(`Server listening on port ${port}`);
-  });
+  const options = parseCommandLineArguments(process.argv.slice(2));
+  if (options.help) {
+    console.log("Usage: node server.js [--port PORT] [--sd-api-url URL] [--sd-model MODEL] [--settings-file PATH]");
+  } else {
+    const port = parsePort(options.port ?? process.env.PORT ?? "3860");
+    const server = createServer({
+      sdApiUrl: options.sdApiUrl ?? process.env.SD_API_URL ?? "http://localhost:7860",
+      model: options.model ?? process.env.SD_MODEL ?? "v1-5-pruned-emaonly.safetensors",
+      settingsPath: options.settingsPath ?? process.env.SETTINGS_FILE ??
+        path.join(__dirname, "data", "settings.json"),
+    });
+
+    server.listen(port, "0.0.0.0", () => {
+      console.log(`Server listening at http://localhost:${port}`);
+    });
+  }
 }
 
-module.exports = { createServer };
+module.exports = { createServer, parseCommandLineArguments };
