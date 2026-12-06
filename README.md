@@ -24,7 +24,7 @@ cp .env.example .env
 - `TLS_CERT_FILE` and `TLS_KEY_FILE`: Optional certificate and private-key paths inside the container (for example, `/certs/fullchain.pem` and `/certs/privkey.pem`). Set both to enable HTTPS.
 
 ```sh
-docker compose up --build
+docker compose up --build --detach
 ```
 
 Open `http://localhost:${PORT}` (by default, http://localhost:3860). To enable HTTPS, place a certificate and its private key in `TLS_CERTS_DIR`, then set `TLS_CERT_FILE=/certs/fullchain.pem` and `TLS_KEY_FILE=/certs/privkey.pem` in `.env`; the app then serves HTTPS on the same port. Use a certificate valid for the hostname you visit; a self-signed certificate will trigger a browser warning. The app reports an error at startup if only one TLS path is set. Keep private keys out of Git. The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
@@ -43,7 +43,7 @@ openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 365 \
 chmod 600 certs/privkey.pem
 ```
 
-Set these paths in `.env`, then start or restart the app with `docker compose up --build`:
+Set these paths in `.env`, then start or restart the app with `docker compose up --build --detach`:
 
 ```env
 TLS_CERTS_DIR=./certs
