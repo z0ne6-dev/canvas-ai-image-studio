@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const http = require("node:http");
+const https = require("node:https");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 
@@ -203,14 +204,20 @@ function createServer({
   sdApiUrl = process.env.SD_API_URL || "http://localhost:7860",
   model = process.env.SD_MODEL || "v1-5-pruned-emaonly.safetensors",
   settingsPath = process.env.SETTINGS_FILE || path.join(__dirname, "data", "settings.json"),
+  tlsCertFile = process.env.TLS_CERT_FILE,
+  tlsKeyFile = process.env.TLS_KEY_FILE,
 } = {}) {
+  if (Boolean(tlsCertFile) !== Boolean(tlsKeyFile)) {
+    throw new Error("TLS_CERT_FILE and TLS_KEY_FILE must both be set to enable HTTPS.");
+  }
+
   const defaultValidation = validateAdminSettings({ sd_api_url: sdApiUrl, model });
   if (defaultValidation.error) {
     throw new Error(`Invalid default Stable Diffusion settings: ${defaultValidation.error}`);
   }
   let settings = readAdminSettings(settingsPath, defaultValidation.settings);
 
-  return http.createServer(async (request, response) => {
+  const requestHandler = async (request, response) => {
     const requestPath = new URL(request.url, "http://localhost").pathname;
 
     if (requestPath === "/health") {
@@ -356,7 +363,16 @@ function createServer({
       "X-Content-Type-Options": "nosniff",
     });
     response.end(request.method === "HEAD" ? undefined : content);
-  });
+  };
+
+  if (tlsCertFile && tlsKeyFile) {
+    return https.createServer({
+      cert: fs.readFileSync(tlsCertFile),
+      key: fs.readFileSync(tlsKeyFile),
+    }, requestHandler);
+  }
+
+  return http.createServer(requestHandler);
 }
 
 if (require.main === module) {
@@ -370,10 +386,13 @@ if (require.main === module) {
       model: options.model ?? process.env.SD_MODEL ?? "v1-5-pruned-emaonly.safetensors",
       settingsPath: options.settingsPath ?? process.env.SETTINGS_FILE ??
         path.join(__dirname, "data", "settings.json"),
+      tlsCertFile: process.env.TLS_CERT_FILE,
+      tlsKeyFile: process.env.TLS_KEY_FILE,
     });
 
     server.listen(port, "0.0.0.0", () => {
-      console.log(`Server listening at http://localhost:${port}`);
+      const protocol = process.env.TLS_CERT_FILE && process.env.TLS_KEY_FILE ? "https" : "http";
+      console.log(`Server listening at ${protocol}://localhost:${port}`);
     });
   }
 }

@@ -6,12 +6,15 @@ services:
       - "${PORT:-3860}:${PORT:-3860}"
     volumes:
       - app-data:/data
+      - ${TLS_CERTS_DIR:-./certs}:/certs:ro
     environment:
       NODE_ENV: production
       PORT: ${PORT:-3860}
       SD_API_URL: ${SD_API_URL:-http://localhost:7860}
       SD_MODEL: ${SD_MODEL:-v1-5-pruned-emaonly.safetensors}
       SETTINGS_FILE: /data/settings.json
+      TLS_CERT_FILE: ${TLS_CERT_FILE:-}
+      TLS_KEY_FILE: ${TLS_KEY_FILE:-}
     restart: unless-stopped
 
 volumes:

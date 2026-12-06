@@ -44,6 +44,17 @@ test("rejects unknown or incomplete CLI options", () => {
   assert.throws(() => parseCommandLineArguments(["--port"]), /requires a value/);
 });
 
+test("requires both TLS certificate and key files to enable HTTPS", () => {
+  assert.throws(
+    () => createServer({ tlsCertFile: "cert.pem", tlsKeyFile: "" }),
+    /TLS_CERT_FILE and TLS_KEY_FILE must both be set/,
+  );
+  assert.throws(
+    () => createServer({ tlsCertFile: "", tlsKeyFile: "key.pem" }),
+    /TLS_CERT_FILE and TLS_KEY_FILE must both be set/,
+  );
+});
+
 before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${server.address().port}`;

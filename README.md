@@ -19,12 +19,14 @@ cp .env.example .env
 - `PORT`: App listening and published port. Defaults to `3860`; the Canvas URL is `http://localhost:3860`.
 - `APP_IMAGE`: Optional full image name and tag. Defaults to `${CR_PATH}/canvas-ai-image-studio:latest`.
 - `SD_MODEL`: Stable Diffusion checkpoint model. Defaults to `v1-5-pruned-emaonly.safetensors`.
+- `TLS_CERTS_DIR`: Host directory mounted read-only at `/certs` for HTTPS certificate files. Defaults to `./certs`.
+- `TLS_CERT_FILE` and `TLS_KEY_FILE`: Optional certificate and private-key paths inside the container (for example, `/certs/fullchain.pem` and `/certs/privkey.pem`). Set both to enable HTTPS.
 
 ```sh
 docker compose up --build
 ```
 
-Open `http://localhost:${PORT}` (by default, http://localhost:3860). The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
+Open `http://localhost:${PORT}` (by default, http://localhost:3860). To enable HTTPS, place a certificate and its private key in `TLS_CERTS_DIR`, then set `TLS_CERT_FILE=/certs/fullchain.pem` and `TLS_KEY_FILE=/certs/privkey.pem` in `.env`; the app then serves HTTPS on the same port. Use a certificate valid for the hostname you visit; a self-signed certificate will trigger a browser warning. The app reports an error at startup if only one TLS path is set. Keep private keys out of Git. The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
 
 For direct startup, load `.env` and pass optional CLI overrides. Command-line options take precedence over environment variables:
 
@@ -46,7 +48,7 @@ This builds and pushes a single multi-platform image for `linux/amd64` and `linu
 
 The registry must use HTTPS or be configured as an insecure registry in Docker. For a plain-HTTP registry on Docker Desktop, add the value `${CR_PATH}` (by default, `localhost:5000`) to Docker Engine's `insecure-registries` setting, apply the change, and restart Docker. Prefer HTTPS for production registries.
 
-For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.1`, before deploying.
+For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.2`, before deploying.
 
 ## Stable Diffusion API payload
 
