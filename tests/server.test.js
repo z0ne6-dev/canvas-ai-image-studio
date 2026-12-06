@@ -80,7 +80,10 @@ function txt2imgPayload() {
 test("serves the image studio and configured model", async () => {
   const page = await fetch(origin);
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /Text to image/);
+  const pageHtml = await page.text();
+  assert.match(pageHtml, /Text to image/);
+  assert.match(pageHtml, /<title>Canvas AI image studio<\/title>/);
+  assert.match(pageHtml, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/);
 
   const config = await fetch(`${origin}/api/config`);
   assert.deepEqual(await config.json(), { model: "test-model.safetensors" });
@@ -99,6 +102,7 @@ test("serves the studio assets", async () => {
   for (const [file, contentType] of [
     ["/app.js", "text/javascript"],
     ["/styles.css", "text/css"],
+    ["/favicon.svg", "image/svg+xml"],
     ["/admin", "text/html"],
     ["/admin.js", "text/javascript"],
     ["/admin/clear-saved-prompts", "text/html"],

@@ -1,6 +1,6 @@
 {
   "name": "canvas-ai-image-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Canvas AI image studio — a Stable Diffusion image generation chat UI",
   "scripts": {

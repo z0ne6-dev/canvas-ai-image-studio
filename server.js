@@ -17,6 +17,7 @@ const publicFiles = new Map([
   ["/admin/clear-saved-prompts", ["clear-saved-prompts.html", "text/html; charset=utf-8"]],
   ["/confirm-canvas-prompt-deletion", ["index.html", "text/html; charset=utf-8"]],
   ["/image-viewer", ["index.html", "text/html; charset=utf-8"]],
+  ["/favicon.svg", ["favicon.svg", "image/svg+xml"]],
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/admin.js", ["admin.js", "text/javascript; charset=utf-8"]],

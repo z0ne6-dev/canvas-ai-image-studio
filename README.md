@@ -46,7 +46,7 @@ This builds and pushes a single multi-platform image for `linux/amd64` and `linu
 
 The registry must use HTTPS or be configured as an insecure registry in Docker. For a plain-HTTP registry on Docker Desktop, add the value `${CR_PATH}` (by default, `localhost:5000`) to Docker Engine's `insecure-registries` setting, apply the change, and restart Docker. Prefer HTTPS for production registries.
 
-For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.0`, before deploying.
+For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.1`, before deploying.
 
 ## Stable Diffusion API payload
 
