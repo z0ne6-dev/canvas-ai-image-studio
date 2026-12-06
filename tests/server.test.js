@@ -102,7 +102,7 @@ test("serves the studio assets", async () => {
   for (const [file, contentType] of [
     ["/app.js", "text/javascript"],
     ["/styles.css", "text/css"],
-    ["/favicon.svg", "image/svg+xml"],
+    ["/favicon.svg", "image/svg\\+xml"],
     ["/admin", "text/html"],
     ["/admin.js", "text/javascript"],
     ["/admin/clear-saved-prompts", "text/html"],
