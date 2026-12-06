@@ -109,6 +109,16 @@ test("serves the image studio and configured model", async () => {
   assert.deepEqual(await health.json(), { status: "ok" });
 });
 
+test("links the help icon to the project README on each page", async () => {
+  const readmeUrl = "https://github.com/z0ne6-dev/canvas-ai-image-studio/blob/main/README.md";
+  for (const page of ["/", "/admin", "/admin/clear-saved-prompts"]) {
+    const response = await fetch(`${origin}${page}`);
+    const html = await response.text();
+    assert.ok(html.includes(`class="help-link" href="${readmeUrl}"`));
+    assert.doesNotMatch(html, /class="top-link"/);
+  }
+});
+
 test("serves the studio assets", async () => {
   for (const [file, contentType] of [
     ["/app.js", "text/javascript"],

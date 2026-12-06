@@ -15,9 +15,10 @@ cp .env.example .env
 ```
 
 - `CR_PATH`: Container registry path used to tag the Docker image. Defaults to `localhost:5000`.
+- `IMAGE_TAG`: Docker image tag. Defaults to `latest`; set it from the newest Git tag with `IMAGE_TAG="$(git describe --tags --abbrev=0)"`.
 - `SD_API_URL`: Full Stable Diffusion backend URL, including scheme and port. The app container must be able to reach it. In Docker, `localhost` refers to the app container, so use a reachable service URL if the backend runs elsewhere.
 - `PORT`: App listening and published port. Defaults to `3860`; the Canvas URL is `http://localhost:3860`.
-- `APP_IMAGE`: Optional full image name and tag. Defaults to `${CR_PATH}/canvas-ai-image-studio:latest`.
+- `APP_IMAGE`: Optional full image name and tag. Overrides `CR_PATH` and `IMAGE_TAG`; otherwise defaults to `${CR_PATH}/canvas-ai-image-studio:${IMAGE_TAG}`.
 - `SD_MODEL`: Stable Diffusion checkpoint model. Defaults to `v1-5-pruned-emaonly.safetensors`.
 - `TLS_CERTS_DIR`: Host directory mounted read-only at `/certs` for HTTPS certificate files. Defaults to `./certs`.
 - `TLS_CERT_FILE` and `TLS_KEY_FILE`: Optional certificate and private-key paths inside the container (for example, `/certs/fullchain.pem` and `/certs/privkey.pem`). Set both to enable HTTPS.
@@ -41,16 +42,18 @@ Supported options are `--port`, `--sd-api-url`, `--sd-model`, and `--settings-fi
 Authenticate to the registry if required, then build and push:
 
 ```sh
-docker compose -f compose.yaml -f compose.multiplatform.yaml build --push app
+IMAGE_TAG="$(git describe --tags --abbrev=0)" docker compose -f compose.yaml -f compose.multiplatform.yaml build --push app
 ```
 
 This builds and pushes a single multi-platform image for `linux/amd64` and `linux/arm64`. Add targets to `compose.multiplatform.yaml` to support more platforms.
 
 The registry must use HTTPS or be configured as an insecure registry in Docker. For a plain-HTTP registry on Docker Desktop, add the value `${CR_PATH}` (by default, `localhost:5000`) to Docker Engine's `insecure-registries` setting, apply the change, and restart Docker. Prefer HTTPS for production registries.
 
-For production, tag releases immutably by setting `APP_IMAGE` to a versioned registry tag, such as `${CR_PATH}/canvas-ai-image-studio:1.0.2`, before deploying.
+The build command uses the latest Git tag as the image tag (for example, `v1.0.2`). `APP_IMAGE` can still be set explicitly when you need a custom image name or tag.
 
 ## Stable Diffusion API payload
+
+The studio uses the Stable Diffusion WebUI API for image generation. See the [API documentation](https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/API) for endpoint details.
 
 Text generation posts to `/sdapi/v1/txt2img` with `prompt`, `negative_prompt`, `steps`, `width`, `height`, `cfg_scale`, `sampler_name`, `n_iter` (one or two variants), `batch_size`, and `override_settings.sd_model_checkpoint`.
 

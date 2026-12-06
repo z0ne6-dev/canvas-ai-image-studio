@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    image: ${APP_IMAGE:-${CR_PATH:-localhost:5000}/canvas-ai-image-studio:latest}
+    image: ${APP_IMAGE:-${CR_PATH:-localhost:5000}/canvas-ai-image-studio:${IMAGE_TAG:-latest}}
     ports:
       - "${PORT:-3860}:${PORT:-3860}"
     volumes:
