@@ -29,6 +29,30 @@ docker compose up --build
 
 Open `http://localhost:${PORT}` (by default, http://localhost:3860). To enable HTTPS, place a certificate and its private key in `TLS_CERTS_DIR`, then set `TLS_CERT_FILE=/certs/fullchain.pem` and `TLS_KEY_FILE=/certs/privkey.pem` in `.env`; the app then serves HTTPS on the same port. Use a certificate valid for the hostname you visit; a self-signed certificate will trigger a browser warning. The app reports an error at startup if only one TLS path is set. Keep private keys out of Git. The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
 
+### Generate a self-signed certificate for local testing
+
+Create a certificate with `localhost` and `127.0.0.1` in its subject alternative names:
+
+```sh
+mkdir -p certs
+openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 365 \
+  -keyout certs/privkey.pem \
+  -out certs/fullchain.pem \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+chmod 600 certs/privkey.pem
+```
+
+Set these paths in `.env`, then start or restart the app with `docker compose up --build`:
+
+```env
+TLS_CERTS_DIR=./certs
+TLS_CERT_FILE=/certs/fullchain.pem
+TLS_KEY_FILE=/certs/privkey.pem
+```
+
+Open `https://localhost:${PORT}`. Browsers will warn that the certificate is self-signed; use this only for local testing. For public deployments, use a certificate issued by a trusted certificate authority.
+
 For direct startup, load `.env` and pass optional CLI overrides. Command-line options take precedence over environment variables:
 
 ```sh
