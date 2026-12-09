@@ -19,3 +19,4 @@ services:
 
 volumes:
   app-data:
+    name: ${APP_DATA_VOLUME:-app-data}

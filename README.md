@@ -16,6 +16,7 @@ cp .env.example .env
 
 - `CR_PATH`: Container registry path used to tag the Docker image. Defaults to `localhost:5000`.
 - `IMAGE_TAG`: Docker image tag. Defaults to `latest`; set it from the newest Git tag with `IMAGE_TAG="$(git describe --tags --abbrev=0)"`.
+- `APP_DATA_VOLUME`: Docker volume name used to persist admin settings. Defaults to `app-data`.
 - `SD_API_URL`: Full Stable Diffusion backend URL, including scheme and port. The app container must be able to reach it. In Docker, `localhost` refers to the app container, so use a reachable service URL if the backend runs elsewhere.
 - `PORT`: App listening and published port. Defaults to `3860`; the Canvas URL is `http://localhost:3860`.
 - `APP_IMAGE`: Optional full image name and tag. Overrides `CR_PATH` and `IMAGE_TAG`; otherwise defaults to `${CR_PATH}/canvas-ai-image-studio:${IMAGE_TAG}`.
