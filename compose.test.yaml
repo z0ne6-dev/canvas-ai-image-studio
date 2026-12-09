@@ -3,4 +3,7 @@ services:
     command: npm test
     environment:
       NODE_ENV: test
+      TLS_CERT_FILE: ""
+      TLS_KEY_FILE: ""
     ports: !reset []
+    volumes: !reset []

@@ -5,7 +5,7 @@ services:
     ports:
       - "${PORT:-3860}:${PORT:-3860}"
     volumes:
-      - app-data:/data
+      - ${APP_DATA_VOLUME:-./app-data}:/data
       - ${TLS_CERTS_DIR:-./certs}:/certs:ro
     environment:
       NODE_ENV: production
@@ -16,7 +16,3 @@ services:
       TLS_CERT_FILE: ${TLS_CERT_FILE:-}
       TLS_KEY_FILE: ${TLS_KEY_FILE:-}
     restart: unless-stopped
-
-volumes:
-  app-data:
-    name: ${APP_DATA_VOLUME:-app-data}

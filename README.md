@@ -2,7 +2,7 @@
 
 A chat-style image generation UI for Stable Diffusion WebUI. Create images from text prompts or upload/drop a reference image to transform it. The Keep prompt toggle controls whether the editor retains prompt text after you submit a generation request; it is off by default. Save prompts and generation settings locally in your browser, reload them into the editor, and select one or more saved prompts to delete. The generation history also supports selecting or clearing prompts; a confirmation page explains that associated generated images will be deleted too. Click any generated image for a full-screen viewer with pan and zoom controls. Admin settings let you disable persistence or clear saved prompts from the browser through a themed confirmation page. Select generated images to download them together as a ZIP or delete them. Choose dark or light mode from the header; the preference is saved in your browser. The Node.js service proxies requests to the WebUI API so the browser does not need direct access to the API server.
 
-Open global API settings from the gear icon in the header to change the Stable Diffusion server URL and checkpoint model. These settings are shared by all clients and saved in the `app-data` Docker volume. The admin page has no login; only expose the app to a trusted network.
+Open global API settings from the gear icon in the header to change the Stable Diffusion server URL and checkpoint model. These settings are shared by all clients and saved in the `APP_DATA_VOLUME` host directory. The admin page has no login; only expose the app to a trusted network.
 
 Choose one or two image variants and use the square, widescreen (16:9), vertical (9:16), portrait (3:4), or landscape (4:3) ratio presets. Presets update the image dimensions; custom dimensions remain available in generation settings.
 
@@ -16,7 +16,7 @@ cp .env.example .env
 
 - `CR_PATH`: Container registry path used to tag the Docker image. Defaults to `localhost:5000`.
 - `IMAGE_TAG`: Docker image tag. Defaults to `latest`; set it from the newest Git tag with `IMAGE_TAG="$(git describe --tags --abbrev=0)"`.
-- `APP_DATA_VOLUME`: Docker volume name used to persist admin settings. Defaults to `app-data`.
+- `APP_DATA_VOLUME`: Host directory mounted at `/data` to persist admin settings. Defaults to `./app-data`.
 - `SD_API_URL`: Full Stable Diffusion backend URL, including scheme and port. The app container must be able to reach it. In Docker, `localhost` refers to the app container, so use a reachable service URL if the backend runs elsewhere.
 - `PORT`: App listening and published port. Defaults to `3860`; the Canvas URL is `http://localhost:3860`.
 - `APP_IMAGE`: Optional full image name and tag. Overrides `CR_PATH` and `IMAGE_TAG`; otherwise defaults to `${CR_PATH}/canvas-ai-image-studio:${IMAGE_TAG}`.
@@ -28,7 +28,7 @@ cp .env.example .env
 docker compose up --build --detach
 ```
 
-Open `http://localhost:${PORT}` (by default, http://localhost:3860). To enable HTTPS, place a certificate and its private key in `TLS_CERTS_DIR`, then set `TLS_CERT_FILE=/certs/fullchain.pem` and `TLS_KEY_FILE=/certs/privkey.pem` in `.env`; the app then serves HTTPS on the same port. Use a certificate valid for the hostname you visit; a self-signed certificate will trigger a browser warning. The app reports an error at startup if only one TLS path is set. Keep private keys out of Git. The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The Compose `app-data` volume preserves admin settings across container recreation.
+Open `http://localhost:${PORT}` (by default, http://localhost:3860). To enable HTTPS, place a certificate and its private key in `TLS_CERTS_DIR`, then set `TLS_CERT_FILE=/certs/fullchain.pem` and `TLS_KEY_FILE=/certs/privkey.pem` in `.env`; the app then serves HTTPS on the same port. Use a certificate valid for the hostname you visit; a self-signed certificate will trigger a browser warning. The app reports an error at startup if only one TLS path is set. Keep private keys out of Git. The API server must have its API enabled. `SD_API_URL` and `SD_MODEL` provide the initial settings when no saved admin settings exist; change them later from the gear icon. The `APP_DATA_VOLUME` directory preserves admin settings across container recreation.
 
 ### Generate a self-signed certificate for local testing
 
